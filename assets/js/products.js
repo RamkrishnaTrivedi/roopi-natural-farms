@@ -5,7 +5,7 @@
 
    FIELDS
    id          Short unique word, lowercase, no spaces (used internally).
-   name        Product name shown on the card and in the WhatsApp message.
+   name        Product name shown on the card.
    image       Photo path. Put the photo in assets/images/products/.
    alt         Short description of the photo (for accessibility and Google).
    short       One or two friendly sentences.

@@ -25,26 +25,15 @@ Keep the folder structure exactly as it is when you upload.
 
 ## How to update things
 
-### Contact details, WhatsApp, e-mail, website, Google Maps
-Open `assets/js/config.js` in Notepad or VS Code and fill in the quotes:
-- `phone`: currently empty on purpose. While empty, the site shows `phoneMask` (`**********`) instead and no call links. Put your real number in `phone` to show it everywhere.
-- `websiteUrl`: already set to the GitHub Pages address.
-- `googleMapsUrl`: powers the "Get Directions" button (Maps > Share > Copy link).
-- `googleMapsEmbedUrl`: powers the map on the Contact page. In Google Maps press
-  Share > Embed a map, copy the address inside `src="..."` and paste it here.
-  The current pin is a temporary location ("ROOP VILA BARODA").
-- `whatsappNumber`: digits only with country code, e.g. `"919876543210"`. **Currently empty on purpose.**
-- `email`: currently empty.
+### Contact details, forms, Google Maps
+Open `assets/js/config.js` in Notepad or VS Code:
+- `formEndpoint`: your Formspree address. Both the contact form and the farm-visit popup send e-mail to the farm through it. Set to `""` to switch both forms off (a "coming soon" notice appears instead).
+- `email`: optional public e-mail shown on the Contact page. Empty = hidden.
+- `websiteUrl`, `googleMapsUrl` ("Get Directions" button), `googleMapsEmbedUrl` (map on the Contact page: Google Maps > Share > Embed a map, copy the address inside `src="..."`).
+No phone number or WhatsApp is used anywhere on the site.
 
-### What happens while WhatsApp / e-mail are empty
-- Product buttons say "Enquire" and go to the Contact page.
-- The Book a Farm Visit popup says requests open soon and offers a Call button.
-- The contact form is replaced by a "coming soon" notice with a Call button.
-- The WhatsApp and E-mail cards are hidden.
-Fill in `whatsappNumber` and everything switches on by itself: the booking form,
-the contact form and the WhatsApp buttons (a visitor must still press Send in WhatsApp).
-The contact form already has a hidden spam-trap field. A "human check" (Cloudflare
-Turnstile) and e-mail delivery (Web3Forms or Formspree) can be added later.
+### Keeping the form address safe
+A static website cannot hide the Formspree address: any visitor can see it in the page code. That is normal and it can only be used to send a message to your inbox. To limit misuse, in your Formspree dashboard open the form's Settings and (1) restrict it to your website domain if your plan allows, (2) turn on spam protection / reCAPTCHA, (3) keep e-mail notifications on. The site also has a hidden spam-trap field, a 20-second brake against double sending, and a Content-Security-Policy that stops other scripts from running and allows data to be sent only to Formspree.
 
 ### Farm visit time slots and purposes
 In `config.js`, edit `visitTimeSlots` and `visitPurposes`. One line per item. Save.
@@ -79,10 +68,7 @@ Page text is plain HTML in each page. Press Ctrl+F, find the sentence, edit it.
 All links are relative, so it works inside a repository sub-folder.
 
 ## How booking and enquiries work
-Visit requests and enquiries open **WhatsApp with a ready-typed message**. The
-visitor must press Send there. The website cannot know whether they did, so it never
-says a request was received or a visit confirmed. You approve visits by replying on WhatsApp.
-If WhatsApp cannot open, the visitor can copy the message instead.
+Both forms send an e-mail to the farm through Formspree. The visitor sees "sent" only when Formspree accepts it. A visit request is never a confirmed booking: the farm owner replies by e-mail to approve it.
 
 ## Please check before going live
 - Product names and descriptions (Desi Ghee, Chana Dal and Moringa Leaf Powder were
@@ -90,7 +76,7 @@ If WhatsApp cannot open, the visitor can copy the message instead.
   on purpose. Only add those if you can prove them.
 - The farm and product pictures carry "Gemini_Generated" file names, so they look AI-made.
   Customers may expect real photos of what they buy; consider replacing them with your own.
-- When ready, add your WhatsApp number and test one request on your phone.
+- Send one test enquiry and one test visit request, and check they reach your Gmail (also look in Spam).
 - Replace the temporary map pin with the real farm location.
 
 ## Later

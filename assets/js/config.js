@@ -17,13 +17,17 @@ window.ROOPI_CONFIG = {
      file name here. You never need to touch the CSS file.
      heroImageMobile is optional: a tall (9:16) picture used on phones.
      Leave it "" to use the same picture on phones. */
-  heroImage: "assets/images/hero-bg.jpg",
+  heroImage: "assets/images/hero-bg.jpeg",
   heroImageMobile: "",
 
   /* ---- Public contact details ---- */
-  phone: "",   // Your real number, e.g. "+1 555 000 0000". While empty, phoneMask is shown instead and no call links appear.
-  phoneMask: "**********",   // Placeholder shown while phone is empty. Set to "" to hide the phone line completely.
-  whatsappNumber: "",   // LEAVE EMPTY while WhatsApp is switched off. Digits only, with country code, NO + or spaces. Example: "919876543210"
+  /* ---- Enquiry and visit-request forms ----
+     Both forms send e-mail to the farm through Formspree. This address is public by design
+     (any website form has to be). It can only be used to SEND a message to your inbox.
+     Protect it in the Formspree dashboard: Settings > restrict to your domain, turn on spam
+     filtering / reCAPTCHA. Leave "" to switch the forms off. */
+  formEndpoint: "https://formspree.io/f/mdezyeqr",
+
   email: "",            // Example: "hello@yourfarm.in"
   websiteUrl: "https://ramkrishnatrivedi.github.io/roopi-natural-farms",       // Final web address, no slash at the end. Example: "https://www.roopinaturalfarms.in"
                         // (When set, the site also adds the correct "canonical" link for Google.)

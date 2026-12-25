@@ -5,13 +5,13 @@
      2. Header and footer (written once here, shown on every page)
      3. Page behaviour: scroll, menu, reveal animations, parallax
      4. Pop-up windows (modal helper)
-     5. WhatsApp helper (+ fallback when WhatsApp cannot open)
+     5. Form sender (Formspree)
      6. Products (cards are built from assets/js/products.js)
      7. Gallery filter and picture viewer (lightbox)
      8. Farm Life tabs
      9. Contact page (contact details and enquiry form)
     10. Search-engine links (canonical)
-   Nothing here talks to a server. The site is fully static.
+   The site is static. Only the two forms talk to Formspree (formEndpoint in config.js).
    ===================================================================== */
 (function () {
   'use strict';
@@ -87,8 +87,6 @@
     var host = $('#site-footer');
     if (!host) return;
     var contactBits = [esc(C.location)];
-    if (C.phone) contactBits.push('<a href="tel:' + esc(C.phone.replace(/[^\d+]/g, '')) + '">' + esc(C.phone) + '</a>');
-    else if (C.phoneMask) contactBits.push(esc(C.phoneMask));
     if (C.email) contactBits.push('<a href="mailto:' + esc(C.email) + '">' + esc(C.email) + '</a>');
     host.outerHTML =
       '<footer>' +
@@ -193,65 +191,38 @@
     if (m._onKey) m._onKey(e);
   });
 
-  /* ---------- 5. WhatsApp helper ---------- */
-  function waUrl(message) {
-    var n = digits(C.whatsappNumber);
-    return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(message) : '';
+  /* ---------- 5. Form sender (Formspree) ---------- */
+  // The endpoint comes from config.js. Messages go to the farm's inbox through Formspree.
+  function hasForm() { return /^https:\/\/formspree\.io\/f\/[A-Za-z0-9]+$/.test(String(C.formEndpoint || '')); }
+
+  var lastSent = 0;
+  /* Sends fields to Formspree. Calls back with (ok, text). Nothing is stored on this website. */
+  function submitForm(fields, cb) {
+    if (!hasForm()) { cb(false, 'not-configured'); return; }
+    var now = Date.now();
+    if (now - lastSent < 20000) { cb(false, 'wait'); return; }   // simple brake against double clicks
+    lastSent = now;
+    var body = {};
+    Object.keys(fields).forEach(function (k) { if (fields[k] !== '' && fields[k] != null) body[k] = fields[k]; });
+    body._gotcha = '';
+    var done = false;
+    function finish(ok, t) { if (done) return; done = true; if (!ok) lastSent = 0; cb(ok, t); }
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); finish(false, 'timeout'); }, 15000);
+    fetch(C.formEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(body),
+      credentials: 'omit',
+      signal: ctl ? ctl.signal : undefined
+    }).then(function (r) {
+      clearTimeout(timer);
+      finish(r.ok, r.ok ? 'sent' : 'error');
+    }).catch(function () { clearTimeout(timer); finish(false, 'network'); });
   }
-
-  function hasWhatsApp() { return digits(C.whatsappNumber).length > 0; }
-
-  var fallbackModal = null;
-  function showFallback(message, reason, url) {
-    if (!fallbackModal) {
-      fallbackModal = document.createElement('div');
-      fallbackModal.className = 'modal';
-      fallbackModal.setAttribute('role', 'dialog');
-      fallbackModal.setAttribute('aria-modal', 'true');
-      fallbackModal.setAttribute('aria-labelledby', 'fbTitle');
-      fallbackModal.innerHTML =
-        '<div class="modal-card small">' +
-          '<button class="modal-x" type="button" data-close aria-label="Close">&times;</button>' +
-          '<h2 id="fbTitle">Send this message on WhatsApp</h2>' +
-          '<p id="fbReason"></p>' +
-          '<label for="fbText">Your message</label>' +
-          '<textarea id="fbText" readonly rows="8"></textarea>' +
-          '<div class="modal-actions">' +
-            '<button type="button" class="btn btn-green" id="fbCopy">Copy message</button>' +
-            '<a class="btn btn-gold" id="fbOpen" target="_blank" rel="noopener" href="#">Open WhatsApp</a>' +
-            '<button type="button" class="btn btn-ghost" data-close>Close</button>' +
-          '</div>' +
-          '<p class="status" id="fbStatus" role="status" aria-live="polite"></p>' +
-        '</div>';
-      document.body.appendChild(fallbackModal);
-      wireModal(fallbackModal);
-      $('#fbCopy', fallbackModal).addEventListener('click', function () {
-        var ta = $('#fbText', fallbackModal), st = $('#fbStatus', fallbackModal);
-        function done(ok) { st.textContent = ok ? 'Message copied. You can paste it into WhatsApp.' : 'Please select the text above and copy it manually.'; }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(ta.value).then(function () { done(true); }, function () { ta.select(); done(false); });
-        } else { ta.select(); try { done(document.execCommand('copy')); } catch (e) { done(false); } }
-      });
-    }
-    var text = reason === 'blocked'
-      ? 'Your browser did not allow WhatsApp to open automatically. Use the button below, or copy the message and send it on WhatsApp yourself.'
-      : 'The farm\u2019s WhatsApp number has not been added to this website yet, so WhatsApp cannot open. Please copy your message below and send it to us by another route, or try again later.';
-    $('#fbReason', fallbackModal).textContent = text;
-    $('#fbText', fallbackModal).value = message;
-    $('#fbStatus', fallbackModal).textContent = '';
-    var a = $('#fbOpen', fallbackModal);
-    if (url) { a.href = url; a.style.display = ''; } else { a.style.display = 'none'; }
-    openModal(fallbackModal);
-  }
-
-  /* Opens WhatsApp with a prefilled message. Returns true if a window was opened. */
-  function sendWhatsApp(message) {
-    var url = waUrl(message);
-    if (!url) { showFallback(message, 'notConfigured', ''); return false; }
-    var w = window.open(url, '_blank');
-    if (!w) { showFallback(message, 'blocked', url); return false; }
-    try { w.opener = null; } catch (e) { /* ignore */ }
-    return true;
+  function failText(why) {
+    return why === 'wait' ? 'Your message was just sent. Please wait a few seconds before sending another.'
+      : 'Sorry, we could not send your message. Please check your connection and try again in a moment.';
   }
 
   /* ---------- 6. Products ---------- */
@@ -283,7 +254,7 @@
       }
     }
     if (p.season) html += '<p class="product-season"><strong>Season:</strong> ' + esc(p.season) + '</p>';
-    html += '<button type="button" class="btn btn-green btn-block" data-enquire="' + esc(p.id) + '">' + (hasWhatsApp() ? 'Enquire on WhatsApp' : 'Enquire') + '</button>' +
+    html += '<button type="button" class="btn btn-green btn-block" data-enquire="' + esc(p.id) + '">' + 'Enquire' + '</button>' +
         '</div></article>';
     return html;
   }
@@ -301,9 +272,7 @@
     if (!b) return;
     var p = PRODUCTS.filter(function (x) { return x.id === b.getAttribute('data-enquire'); })[0];
     if (!p) return;
-    // WhatsApp is switched off until a number is added in config.js: go to the contact details instead.
-    if (!hasWhatsApp()) { window.location.href = 'contact.html#details'; return; }
-    sendWhatsApp('Hello ' + C.farmName + ', I am interested in your ' + p.name + '. Could you please share its availability and pricing?');
+    window.location.href = 'contact.html?product=' + encodeURIComponent(p.id) + '#enquiry';
   });
   renderProducts();
   observeReveals();
@@ -394,14 +363,12 @@
   // Fills the contact cards from config.js. Empty values show "Coming soon".
   $$('[data-contact]').forEach(function (el) {
     var key = el.getAttribute('data-contact'), v, href = '', text = '';
-    if (key === 'phone') { v = C.phone; href = v ? 'tel:' + v.replace(/[^\d+]/g, '') : ''; text = v || C.phoneMask || ''; }
-    if (key === 'whatsapp') { v = digits(C.whatsappNumber); href = v ? waUrl('Hello ' + C.farmName + ',') : ''; text = v ? '+' + v : ''; }
     if (key === 'email') { v = C.email; href = v ? 'mailto:' + v : ''; text = v; }
     if (key === 'website') { v = C.websiteUrl; href = v; text = v ? v.replace(/^https?:\/\//, '') : ''; }
     if (key === 'location') { text = C.location; }
     if (key === 'name') { text = C.farmName; }
     if (!text) {
-      // Cards marked data-hide-empty (WhatsApp, Email) disappear until a value is set in config.js.
+      // Cards marked data-hide-empty (Email) disappear until a value is set in config.js.
       var card = el.closest('.info-card');
       if (card && card.hasAttribute('data-hide-empty')) { card.remove(); return; }
       el.innerHTML = '<span class="muted">Coming soon</span>';
@@ -410,7 +377,7 @@
     if (href) {
       var a = document.createElement('a');
       a.href = href; a.textContent = text;
-      if (key === 'whatsapp' || key === 'website') { a.target = '_blank'; a.rel = 'noopener'; }
+      if (key === 'website') { a.target = '_blank'; a.rel = 'noopener'; }
       el.textContent = ''; el.appendChild(a);
     } else { el.textContent = text; }
   });
@@ -438,51 +405,69 @@
       '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>';
   }
 
-  // While WhatsApp is switched off, the enquiry form is replaced by a short notice.
+  // Until a Formspree endpoint is set in config.js, the form is replaced by a short notice.
   var cfWrap = $('#cfWrap'), cfOff = $('#cfOff');
-  if (cfWrap && cfOff && !hasWhatsApp()) {
+  if (cfWrap && cfOff && !hasForm()) {
     cfWrap.hidden = true;
     cfOff.hidden = false;
-    var cfLead = $('#cfLead'), cfCall = $('#cfCall');
+    var cfLead = $('#cfLead');
     if (cfLead) cfLead.textContent = 'Our online enquiry form is coming soon.';
-    if (cfCall) {
-      if (C.phone) { cfCall.href = 'tel:' + C.phone.replace(/[^\d+]/g, ''); cfCall.textContent = 'Call ' + C.phone; }
-      else {
-        var cp = cfCall.parentNode; if (cp) cp.style.display = 'none';
-        var cs = cfOff.querySelector('strong');
-        if (cs && cs.nextSibling) cs.nextSibling.textContent = ' Please check back soon.';
-      }
-    }
   }
 
-  // Enquiry form (sends through WhatsApp, nothing is stored or emailed)
+  // Enquiry form: sent to the farm's inbox through Formspree
   var cf = $('#contactForm');
   if (cf) {
-    var cfStatus = $('#cfStatus');
+    var cfStatus = $('#cfStatus'), cfBtn = $('button[type=submit]', cf);
+    // Arriving from a product's "Enquire" button: prefill the subject.
+    try {
+      var pid = new URLSearchParams(location.search).get('product');
+      var pr = pid && PRODUCTS.filter(function (x) { return x.id === pid; })[0];
+      if (pr) {
+        cf.elements.csubject.value = 'Enquiry about ' + pr.name;
+        cf.elements.cmessage.value = 'Hello, I am interested in your ' + pr.name + '. Could you please share its availability and pricing?';
+      }
+    } catch (e) { /* ignore */ }
     cf.addEventListener('submit', function (e) {
       e.preventDefault();
       var f = cf.elements, first = null;
-      if (f.cfax && f.cfax.value) return;   // hidden trap field: only spam bots fill it in
+      if (f._gotcha && f._gotcha.value) return;   // hidden trap field: only spam bots fill it in
       var checks = [
         [f.cname, f.cname.value.trim().length > 1],
-        [f.cemail, f.cemail.value.trim() === '' || isEmail(f.cemail.value.trim())],
-        [f.cmobile, isPhone(f.cmobile.value.trim())],
+        [f.cemail, isEmail(f.cemail.value.trim())],
+        [f.cmobile, f.cmobile.value.trim() === '' || isPhone(f.cmobile.value.trim())],
         [f.csubject, f.csubject.value.trim().length > 1],
         [f.cmessage, f.cmessage.value.trim().length > 2]
       ];
       checks.forEach(function (c) { var bad = !c[1]; setBad(c[0], bad); if (bad && !first) first = c[0]; });
       if (first) { cfStatus.textContent = 'Please correct the highlighted fields.'; first.focus(); return; }
-      var lines = ['Hello ' + C.farmName + ',', '',
-        'Name: ' + f.cname.value.trim(),
-        'Mobile: ' + f.cmobile.value.trim()];
-      if (f.cemail.value.trim()) lines.push('Email: ' + f.cemail.value.trim());
-      lines.push('Subject: ' + f.csubject.value.trim(), '', f.cmessage.value.trim());
-      var opened = sendWhatsApp(lines.join('\n'));
-      cfStatus.textContent = opened
-        ? 'WhatsApp should now be open with your message ready. Please press Send in WhatsApp. We only receive your message once you send it there.'
-        : '';
+      cfStatus.textContent = 'Sending...';
+      cfBtn.disabled = true;
+      submitForm({
+        _subject: 'Website enquiry: ' + f.csubject.value.trim(),
+        _replyto: f.cemail.value.trim(),
+        form: 'Contact enquiry',
+        name: f.cname.value.trim(),
+        email: f.cemail.value.trim(),
+        mobile: f.cmobile.value.trim(),
+        subject: f.csubject.value.trim(),
+        message: f.cmessage.value.trim()
+      }, function (ok, why) {
+        cfBtn.disabled = false;
+        if (ok) { cf.reset(); cfStatus.textContent = 'Thank you. Your message has been sent to the farm. We will reply by email.'; }
+        else cfStatus.textContent = failText(why);
+      });
     });
   }
+
+  /* ---------- Back to top button ---------- */
+  (function () {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'to-top'; b.setAttribute('aria-label', 'Back to top');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+    b.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    document.body.appendChild(b);
+    window.addEventListener('scroll', function () { b.classList.toggle('show', window.scrollY > 900); }, { passive: true });
+  })();
 
   /* ---------- 10. Canonical link (only when websiteUrl is set in config.js) ---------- */
   if (C.websiteUrl) {
@@ -506,6 +491,6 @@
   window.Roopi = {
     config: C, esc: esc, $: $, $$: $$, isEmail: isEmail, isPhone: isPhone, setBad: setBad,
     openModal: openModal, closeModal: closeModal, wireModal: wireModal,
-    sendWhatsApp: sendWhatsApp, hasWhatsApp: hasWhatsApp, digits: digits
+    submitForm: submitForm, hasForm: hasForm, failText: failText, digits: digits
   };
 })();

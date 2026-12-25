@@ -7,11 +7,11 @@
      1. The visitor fills in the form.
      2. The page checks the required fields.
      3. A summary is shown so the visitor can review it.
-     4. "Send via WhatsApp" opens WhatsApp with a prefilled message.
-     5. The farm owner replies on WhatsApp to approve or suggest another time.
+     4. "Send Request" sends it to the farm's inbox through Formspree.
+     5. The farm owner replies by email to approve or suggest another time.
 
    The request is NOT a confirmed booking. Time slots, visit purposes and
-   the WhatsApp number come from assets/js/config.js.
+   the Formspree endpoint come from assets/js/config.js.
    ===================================================================== */
 (function () {
   'use strict';
@@ -34,9 +34,8 @@
     return list.map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + '</option>'; }).join('');
   }
 
-  // Shown instead of the form while no WhatsApp number is set in config.js.
+  // Shown instead of the form while no formEndpoint is set in config.js.
   function buildOff() {
-    var tel = C.phone ? 'tel:' + C.phone.replace(/[^\d+]/g, '') : '';
     modal = document.createElement('div');
     modal.className = 'modal';
     modal.id = 'bookingModal';
@@ -50,11 +49,9 @@
         '<p class="eyebrow">Farm Visits</p>' +
         '<h2 id="bkTitle">Experience Roopi Natural Farms</h2>' +
         '<p class="modal-lead">Step closer to nature. Explore our fields, discover traditional farming practices, and experience the beauty of farm-fresh living.</p>' +
-        '<p class="notice"><strong>Online visit requests will open soon.</strong> Farm visits are by prior request and subject to approval and availability.' +
-          (tel ? ' To ask about a visit now, please call us.' : ' Please check back soon.') + '</p>' +
+        '<p class="notice"><strong>Online visit requests will open soon.</strong> Farm visits are by prior request and subject to approval and availability. Please check back soon.</p>' +
         '<div class="modal-actions">' +
-          (tel ? '<a class="btn btn-green" data-autofocus href="' + esc(tel) + '">Call ' + esc(C.phone) + '</a>' : '') +
-          '<button type="button" class="btn btn-ghost" data-close>Close</button>' +
+          '<button type="button" class="btn btn-ghost" data-close data-autofocus>Close</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(modal);
@@ -62,7 +59,7 @@
   }
 
   function build() {
-    if (!R.hasWhatsApp()) { buildOff(); return; }
+    if (!R.hasForm()) { buildOff(); return; }
     modal = document.createElement('div');
     modal.className = 'modal';
     modal.id = 'bookingModal';
@@ -84,12 +81,12 @@
                 '<input id="bk-name" name="name" type="text" autocomplete="name" required data-autofocus>' +
                 '<p class="err">Please enter your full name.</p></div>' +
               '<div class="row2">' +
-                '<div class="field"><label for="bk-mobile">Mobile Number <span class="req" aria-hidden="true">*</span></label>' +
-                  '<input id="bk-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" required>' +
+                '<div class="field"><label for="bk-mobile">Mobile Number <span class="opt">(optional)</span></label>' +
+                  '<input id="bk-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel">' +
                   '<p class="err">Please enter a valid mobile number (8 to 15 digits).</p></div>' +
-                '<div class="field"><label for="bk-email">Email Address <span class="opt">(optional)</span></label>' +
-                  '<input id="bk-email" name="email" type="email" autocomplete="email">' +
-                  '<p class="err">Please enter a valid email address, or leave it empty.</p></div>' +
+                '<div class="field"><label for="bk-email">Email Address <span class="req" aria-hidden="true">*</span></label>' +
+                  '<input id="bk-email" name="email" type="email" autocomplete="email" required>' +
+                  '<p class="err">Please enter a valid email address so we can reply.</p></div>' +
               '</div>' +
             '</fieldset>' +
             '<fieldset><legend>Visit Information</legend>' +
@@ -112,6 +109,7 @@
             '</fieldset>' +
             '<div class="field"><label for="bk-message">Additional Message <span class="opt">(optional)</span></label>' +
               '<textarea id="bk-message" name="message" rows="3"></textarea></div>' +
+            '<div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>' +
             '<p class="status" id="bkFormStatus" role="alert"></p>' +
             '<button type="submit" class="btn btn-green btn-block">Request Farm Visit</button>' +
           '</form>' +
@@ -124,7 +122,7 @@
           '<dl class="summary" id="bkSummary"></dl>' +
           '<p class="notice"><strong>This is a request, not a confirmed booking.</strong> Your visit is confirmed only after the farm owner approves it, depending on availability.</p>' +
           '<div class="modal-actions">' +
-            '<button type="button" class="btn btn-green" id="bkSend">Send Request via WhatsApp</button>' +
+            '<button type="button" class="btn btn-green" id="bkSend">Send Request</button>' +
             '<button type="button" class="btn btn-ghost" id="bkEdit">Edit Details</button>' +
           '</div>' +
           '<p class="status" id="bkSendStatus" role="status" aria-live="polite"></p>' +
@@ -147,6 +145,7 @@
   function onSubmit(e) {
     e.preventDefault();
     var f = e.target.elements, first = null;
+    if (f._gotcha && f._gotcha.value) return;   // spam trap
     var today = todayString();
     var dateVal = f.date.value;
     var dateOk = /^\d{4}-\d{2}-\d{2}$/.test(dateVal) && dateVal >= today;
@@ -154,8 +153,8 @@
     var visitors = parseInt(f.visitors.value, 10);
     var checks = [
       [f.name, f.name.value.trim().length > 1],
-      [f.mobile, R.isPhone(f.mobile.value.trim())],
-      [f.email, emailVal === '' || R.isEmail(emailVal)],
+      [f.mobile, f.mobile.value.trim() === '' || R.isPhone(f.mobile.value.trim())],
+      [f.email, R.isEmail(emailVal)],
       [f.date, dateOk],
       [f.slot, f.slot.value !== ''],
       [f.visitors, visitors >= 1 && visitors <= (C.maxVisitors || 30) && String(visitors) === f.visitors.value.trim()]
@@ -177,7 +176,7 @@
       purpose: f.purpose.value, message: f.message.value.trim()
     };
     var rows = [
-      ['Name', data.name], ['Mobile', data.mobile], ['Email', data.email || 'Not provided'],
+      ['Name', data.name], ['Email', data.email], ['Mobile', data.mobile || 'Not provided'],
       ['Preferred date', niceDate(data.date)], ['Preferred time', data.slot],
       ['Visitors', String(data.visitors)], ['Purpose', data.purpose],
       ['Message', data.message || 'None']
@@ -191,25 +190,30 @@
     $('#bkSumTitle', modal).focus();
   }
 
-  function message() {
-    var l = ['Hello ' + C.farmName + ', I would like to request a farm visit.', '',
-      'Name: ' + data.name,
-      'Contact number: ' + data.mobile];
-    if (data.email) l.push('Email: ' + data.email);
-    l.push('Preferred date: ' + niceDate(data.date),
-      'Preferred time: ' + data.slot,
-      'Number of visitors: ' + data.visitors,
-      'Purpose of visit: ' + data.purpose);
-    if (data.message) l.push('Message: ' + data.message);
-    l.push('', 'I understand this is a request and the visit is subject to approval and availability.');
-    return l.join('\n');
-  }
-
   function onSend() {
-    var opened = R.sendWhatsApp(message());
-    $('#bkSendStatus', modal).textContent = opened
-      ? 'WhatsApp should now be open with your request ready. Please press Send in WhatsApp. We have not received your request until you do, and your visit is not confirmed until the farm replies and approves it.'
-      : '';
+    var btn = $('#bkSend', modal), st = $('#bkSendStatus', modal);
+    st.textContent = 'Sending...';
+    btn.disabled = true;
+    R.submitForm({
+      _subject: 'Farm visit request: ' + data.name + ', ' + niceDate(data.date),
+      _replyto: data.email,
+      form: 'Farm visit request',
+      name: data.name,
+      email: data.email,
+      mobile: data.mobile,
+      preferred_date: niceDate(data.date),
+      preferred_time: data.slot,
+      visitors: String(data.visitors),
+      purpose: data.purpose,
+      message: data.message
+    }, function (ok, why) {
+      btn.disabled = false;
+      if (ok) {
+        st.textContent = 'Thank you. Your visit request has been sent to the farm. This is a request only: your visit is not confirmed until the farm replies by email and approves it.';
+        btn.hidden = true;
+        $('#bkEdit', modal).hidden = true;
+      } else st.textContent = R.failText(why);
+    });
   }
 
   function open(trigger) {
@@ -218,6 +222,7 @@
       $('#bk-date', modal).min = todayString();   // past dates cannot be picked
       $('#bkStepSummary', modal).hidden = true;
       $('#bkStepForm', modal).hidden = false;
+      $('#bkSend', modal).hidden = false; $('#bkEdit', modal).hidden = false;
     }
     R.openModal(modal, trigger);
   }
