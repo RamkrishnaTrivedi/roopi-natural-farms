@@ -193,7 +193,7 @@
 
   /* ---------- 5. Form sender (Formspree) ---------- */
   // The endpoint comes from config.js. Messages go to the farm's inbox through Formspree.
-  function hasForm() { return /^https:\/\/formspree\.io\/f\/[A-Za-z0-9]+$/.test(String(C.formEndpoint || '')); }
+  function hasForm() { return C.formsOn !== false && /^https:\/\/formspree\.io\/f\/[A-Za-z0-9]+$/.test(String(C.formEndpoint || '')); }
 
   var lastSent = 0;
   /* Sends fields to Formspree. Calls back with (ok, text). Nothing is stored on this website. */
@@ -202,27 +202,31 @@
     var now = Date.now();
     if (now - lastSent < 20000) { cb(false, 'wait'); return; }   // simple brake against double clicks
     lastSent = now;
-    var body = {};
-    Object.keys(fields).forEach(function (k) { if (fields[k] !== '' && fields[k] != null) body[k] = fields[k]; });
-    body._gotcha = '';
+    var body = new FormData();
+    Object.keys(fields).forEach(function (k) { if (fields[k] !== '' && fields[k] != null) body.append(k, fields[k]); });
+    body.append('_gotcha', '');
     var done = false;
     function finish(ok, t) { if (done) return; done = true; if (!ok) lastSent = 0; cb(ok, t); }
     var ctl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); finish(false, 'timeout'); }, 15000);
     fetch(C.formEndpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(body),
+      headers: { 'Accept': 'application/json' },
+      body: body,
       credentials: 'omit',
       signal: ctl ? ctl.signal : undefined
     }).then(function (r) {
       clearTimeout(timer);
-      finish(r.ok, r.ok ? 'sent' : 'error');
+      if (r.ok) { finish(true, 'sent'); return; }
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        var m = (j && j.errors && j.errors[0] && (j.errors[0].message || j.errors[0].code)) || j.error || '';
+        finish(false, 'http ' + r.status + (m ? ': ' + m : ''));
+      });
     }).catch(function () { clearTimeout(timer); finish(false, 'network'); });
   }
   function failText(why) {
     return why === 'wait' ? 'Your message was just sent. Please wait a few seconds before sending another.'
-      : 'Sorry, we could not send your message. Please check your connection and try again in a moment.';
+      : 'Sorry, we could not send your message. Please try again in a moment.' + (why && why !== 'network' && why !== 'timeout' ? ' (Reason: ' + why + ')' : '');
   }
 
   /* ---------- 6. Products ---------- */

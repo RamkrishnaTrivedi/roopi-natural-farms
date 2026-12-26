@@ -27,6 +27,7 @@ Keep the folder structure exactly as it is when you upload.
 
 ### Contact details, forms, Google Maps
 Open `assets/js/config.js` in Notepad or VS Code:
+- `formsOn`: master switch. `true` = forms work, `false` = forms off (visitors see "coming soon"; the rest of the site is unchanged). You can also put `//` in front of the `formEndpoint` line to switch off, and remove it to switch on.
 - `formEndpoint`: your Formspree address. Both the contact form and the farm-visit popup send e-mail to the farm through it. Set to `""` to switch both forms off (a "coming soon" notice appears instead).
 - `email`: optional public e-mail shown on the Contact page. Empty = hidden.
 - `websiteUrl`, `googleMapsUrl` ("Get Directions" button), `googleMapsEmbedUrl` (map on the Contact page: Google Maps > Share > Embed a map, copy the address inside `src="..."`).

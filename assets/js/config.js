@@ -26,6 +26,10 @@ window.ROOPI_CONFIG = {
      (any website form has to be). It can only be used to SEND a message to your inbox.
      Protect it in the Formspree dashboard: Settings > restrict to your domain, turn on spam
      filtering / reCAPTCHA. Leave "" to switch the forms off. */
+  /* MASTER SWITCH. true = forms work. false = forms are switched off (visitors see "coming soon"),
+     and the rest of the site stays exactly the same. Change only this word to turn them on or off. */
+  formsOn: true,
+
   formEndpoint: "https://formspree.io/f/mdezyeqr",
 
   email: "",            // Example: "hello@yourfarm.in"
