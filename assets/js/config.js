@@ -28,7 +28,7 @@ window.ROOPI_CONFIG = {
      filtering / reCAPTCHA. Leave "" to switch the forms off. */
   /* MASTER SWITCH. true = forms work. false = forms are switched off (visitors see "coming soon"),
      and the rest of the site stays exactly the same. Change only this word to turn them on or off. */
-  formsOn: true,
+  formsOn: false,
 
   formEndpoint: "https://formspree.io/f/mdezyeqr",
 
