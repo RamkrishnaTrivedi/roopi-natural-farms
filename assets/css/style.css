@@ -530,6 +530,24 @@ header.nav.solid{background:rgba(250,243,224,.97)}
 /* footer and visit use the deeper forest */
 
 
+/* growing sprouts divider */
+.sprout{position:relative;z-index:2;text-align:center;padding:0;line-height:0;height:64px;margin-bottom:-64px;pointer-events:none}
+.sprout svg{width:min(560px,86%);height:64px;display:inline-block;fill:none;stroke:var(--forest);stroke-width:2.2;stroke-linecap:round}
+.sprout .gr{stroke:var(--gold);stroke-width:2;stroke-dasharray:480;stroke-dashoffset:480;transition:stroke-dashoffset 1.6s ease}
+.sprout .st{stroke-dasharray:90;stroke-dashoffset:90;transition:stroke-dashoffset 1.5s ease calc(var(--d)+.3s)}
+.sprout .lf{fill:var(--leaf);stroke:none;transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .8s cubic-bezier(.3,1.6,.5,1) var(--d)}
+.sprout.in .gr,.sprout.in .st{stroke-dashoffset:0}
+.sprout.in .lf{transform:scale(1)}
+.sprout.in svg{animation:sway2 6s 3s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes sway2{from{transform:skewX(-1.2deg)}to{transform:skewX(1.2deg)}}
+/* slowly turning sun rays in the hero */
+.sunlight::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,226,150,.22) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%);animation:rays 90s linear infinite}
+@keyframes rays{to{transform:rotate(360deg)}}
+/* headings: gold underline draws itself */
+.js .divider{transform-origin:left center}
+@media(prefers-reduced-motion:reduce){
+  .sprout .gr,.sprout .st{stroke-dashoffset:0;transition:none}.sprout .lf{transform:none;transition:none}.sprout.in svg,.sunlight::before{animation:none!important}
+}
 @media(prefers-reduced-motion:reduce){
   .hero-bg,.hero-in h1,.hero-in .tagline,.hero-in .btns,.btn-gold::after,.ripple,.s5::before{animation:none!important}
   .leaves{display:none}
