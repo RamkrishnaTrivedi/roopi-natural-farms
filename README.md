@@ -34,7 +34,7 @@ Open `assets/js/config.js` in Notepad or VS Code:
 No phone number or WhatsApp is used anywhere on the site.
 
 ### Keeping the form address safe
-A static website cannot hide the Formspree address: any visitor can see it in the page code. That is normal and it can only be used to send a message to your inbox. To limit misuse, in your Formspree dashboard open the form's Settings and (1) restrict it to your website domain if your plan allows, (2) turn on spam protection / reCAPTCHA, (3) keep e-mail notifications on. The site also has a hidden spam-trap field, a 20-second brake against double sending, and a Content-Security-Policy that stops other scripts from running and allows data to be sent only to Formspree.
+A static website cannot hide the Formspree address: any visitor can see it in the page code. That is normal and it can only be used to send a message to your inbox. To limit misuse, in your Formspree dashboard open the form's Settings and (1) restrict it to your website domain if your plan allows, (2) keep Formspree's spam filtering and e-mail notifications on. **reCAPTCHA must be turned OFF in the form's settings**, otherwise Formspree refuses messages sent from the pages with the error "reCAPTCHA must be disabled" (this site sends the form without leaving the page). The site has its own protection instead: a hidden spam-trap field, a 20-second brake against double sending, and a Content-Security-Policy that allows data to be sent only to Formspree.
 
 ### Farm visit time slots and purposes
 In `config.js`, edit `visitTimeSlots` and `visitPurposes`. One line per item. Save.
@@ -83,3 +83,8 @@ Both forms send an e-mail to the farm through Formspree. The visitor sees "sent"
 ## Later
 Prices, stock, online ordering, customer accounts and a database can be added later;
 the product list and config file are already separated for that.
+
+## Look and feel (added later)
+- Fonts are stored in `assets/fonts/` (Playfair Display, DM Sans, Cormorant Garamond; SIL Open Font License). Nothing is loaded from Google.
+- The scrolling band under the hero is the `.marquee` block in `index.html`. Edit the words there (the list appears twice; change both).
+- Floating leaves, the hero zoom and the water ripples are decoration only and switch off for visitors who set "reduce motion" on their device.

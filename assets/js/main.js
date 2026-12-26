@@ -463,6 +463,30 @@
     });
   }
 
+
+  /* ---------- Floating leaves (decorative; skipped when reduced motion is on) ---------- */
+  (function () {
+    if (reduce) return;
+    function addLeaves(host, count) {
+      if (!host) return;
+      var box = document.createElement('div');
+      box.className = 'leaves'; box.setAttribute('aria-hidden', 'true');
+      var cols = ['#52B788', '#40916C', '#D4A373', '#95d5b2', '#A47148'];
+      for (var i = 0; i < count; i++) {
+        var l = document.createElement('span');
+        l.className = 'fleaf';
+        l.style.cssText = '--x:' + (Math.random() * 96).toFixed(1) + '%;--s:' + (12 + Math.random() * 14).toFixed(0) + 'px;--t:' +
+          (16 + Math.random() * 14).toFixed(1) + 's;--dl:-' + (Math.random() * 28).toFixed(1) + 's;--sp:' + (2.5 + Math.random() * 3).toFixed(1) +
+          's;--c:' + cols[i % cols.length];
+        l.innerHTML = '<svg viewBox="0 0 24 24"><path d="M21 3C9 3 3 9 3 17c0 1.5.3 2.8.8 4 .6-4 3-8 7.2-11-3.2 3.4-5.2 7-5.6 11.3C16 20.3 21 14 21 3z"/></svg>';
+        box.appendChild(l);
+      }
+      host.insertBefore(box, host.firstChild);
+    }
+    addLeaves(document.querySelector('.hero'), 10);
+    addLeaves(document.querySelector('.scene'), 6);
+  })();
+
   /* ---------- Back to top button ---------- */
   (function () {
     var b = document.createElement('button');

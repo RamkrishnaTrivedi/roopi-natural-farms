@@ -3,11 +3,19 @@
   --forest:#2D6A4F; --leaf:#52B788; --soil:#A47148; --gold:#D4A373; --cream:#FAF3E0; --water:#2A9D8F;
   --ink:#1f2d26; --ink-soft:#43524a; --card:#fffdf6;
   --radius:18px; --shadow:0 10px 30px rgba(45,106,79,.14);
-  --serif:Georgia,"Times New Roman",serif; --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --serif:"Playfair Display",Georgia,"Times New Roman",serif; --accent:"Cormorant Garamond",Georgia,serif; --forest-deep:#1B4332; --sans:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --hero:url("../images/hero.jpg");
   /* HOMEPAGE + PAGE-BANNER BACKGROUND: replace assets/images/hero-bg.jpg with your own wide (16:9) picture. */
   --hero-bg:url("../images/hero-bg.jpeg");
 }
+/* Self-hosted fonts (SIL Open Font License). No external font service is used. */
+@font-face{font-family:"Playfair Display";font-weight:600;font-style:normal;font-display:swap;src:url("../fonts/playfair-display-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Playfair Display";font-weight:700;font-style:normal;font-display:swap;src:url("../fonts/playfair-display-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:400;font-style:normal;font-display:swap;src:url("../fonts/dm-sans-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:500;font-style:normal;font-display:swap;src:url("../fonts/dm-sans-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:700;font-style:normal;font-display:swap;src:url("../fonts/dm-sans-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:500;font-style:italic;font-display:swap;src:url("../fonts/cormorant-garamond-latin-500-italic.woff2") format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:600;font-style:italic;font-display:swap;src:url("../fonts/cormorant-garamond-latin-600-italic.woff2") format("woff2")}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{font-family:var(--sans);color:var(--ink);background:var(--cream);line-height:1.7;font-size:17px;overflow-x:hidden}
@@ -193,7 +201,7 @@ textarea{min-height:130px;resize:vertical}
 .status{margin-top:14px;font-weight:600;color:var(--forest);min-height:1.5em}
 
 /* FOOTER */
-footer{background:#1b3d2f;color:#dcefe5;text-align:center;padding:54px 0 30px;position:relative;overflow:hidden}
+footer{background:var(--forest-deep);color:#dcefe5;text-align:center;padding:54px 0 30px;position:relative;overflow:hidden}
 footer .f-name{font-family:var(--serif);color:#fff;font-size:1.7rem;letter-spacing:.12em}
 footer .f-tag{font-style:italic;color:var(--gold);margin:8px 0 22px;font-family:var(--serif)}
 footer small{opacity:.8}
@@ -351,7 +359,7 @@ input[type=date]{min-height:50px}
   background:linear-gradient(rgba(20,45,33,.55),rgba(20,45,33,.7)),var(--hero) 60% 66%/230% no-repeat,var(--forest)}
 .map-ph strong{display:block;font-family:var(--serif);font-size:1.35rem;margin-bottom:6px}
 .map-ph svg{width:44px;height:44px;stroke:var(--gold);fill:none;stroke-width:1.8;margin:0 auto 8px;display:block}
-.cta-band{background:linear-gradient(135deg,var(--forest),#1f4d39);color:#fff;text-align:center}
+.cta-band{background:linear-gradient(135deg,var(--forest-deep),#245c45);color:#fff;text-align:center}
 .cta-band h2{color:#fff}.cta-band p{color:#dcefe5;max-width:640px;margin:0 auto 26px}
 .contact-form-wrap{max-width:760px;margin:40px auto 0;text-align:left}
 .contact-form-wrap .row2{gap:0 18px}
@@ -455,4 +463,83 @@ input[type=date]{min-height:50px}
   .masonry{grid-template-columns:repeat(2,1fr);gap:12px}
   .masonry .g-item{height:150px}
   .g-item .cap{font-size:.78rem;padding:18px 10px 8px}
+}
+
+
+/* ================= PREMIUM ENHANCEMENTS ================= */
+h1,h2,h3{font-weight:700;letter-spacing:.005em}
+h2{letter-spacing:.01em}
+body{letter-spacing:.003em}
+.eyebrow{letter-spacing:.28em;font-weight:700}
+.lead{font-size:1.05rem}
+.eyebrow::before,.eyebrow::after{content:"";display:inline-block;width:26px;height:1px;background:var(--gold);vertical-align:middle;margin:0 12px;opacity:.8}
+.tagline{font-family:var(--accent);font-weight:600;font-style:italic;font-size:clamp(1.35rem,3.2vw,2.1rem);letter-spacing:.02em;padding:8px 28px}
+header.nav.solid{background:rgba(250,243,224,.97)}
+.brand{font-weight:700}
+
+/* hero: slow zoom, entrance, golden glow */
+.hero-bg{animation:kenburns 32s ease-in-out infinite alternate;will-change:transform,scale}
+@keyframes kenburns{from{scale:1}to{scale:1.09}}
+.hero .sunlight{mix-blend-mode:screen}
+.hero-in h1{animation:heroTitle 1.8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes heroTitle{from{opacity:0;letter-spacing:.24em;filter:blur(6px);transform:translateY(16px)}to{opacity:1;letter-spacing:.07em;filter:none;transform:none}}
+.hero-in .tagline{animation:tagReveal 1.4s .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes tagReveal{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.hero-in .btns{animation:fadeup 1.1s 1.2s ease both}
+.btn{position:relative;overflow:hidden}
+.btn-gold::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:shine 6s 2.5s ease-in-out infinite}
+@keyframes shine{0%,70%{left:-70%}100%{left:130%}}
+.btn:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.22)}
+
+/* floating leaves */
+.leaves{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.fleaf{position:absolute;top:-8%;left:var(--x);width:var(--s);height:var(--s);opacity:0;animation:leafFall var(--t) linear var(--dl) infinite}
+.fleaf svg{width:100%;height:100%;fill:var(--c);display:block;animation:leafSpin var(--sp) ease-in-out infinite alternate}
+@keyframes leafFall{0%{transform:translate3d(0,-5vh,0);opacity:0}8%{opacity:.8}50%{transform:translate3d(6vw,55vh,0)}92%{opacity:.7}100%{transform:translate3d(-3vw,112vh,0);opacity:0}}
+@keyframes leafSpin{from{transform:rotate(-40deg)}to{transform:rotate(50deg)}}
+.scene .leaves{z-index:0}
+.scene-panel{z-index:1}
+
+/* marquee */
+.marquee{background:var(--forest-deep);color:var(--cream);overflow:hidden;border-block:1px solid rgba(212,163,115,.4);position:relative;z-index:2}
+.marquee-track{display:flex;width:max-content;animation:marq 42s linear infinite}
+.marquee:hover .marquee-track,.marquee:focus-within .marquee-track{animation-play-state:paused}
+.marquee-set{display:flex;align-items:center;flex:none;list-style:none}
+.marquee-set li{display:flex;align-items:center;font-family:var(--serif);font-weight:600;font-size:clamp(.85rem,1.6vw,1.05rem);letter-spacing:.26em;white-space:nowrap;padding:19px 0}
+.marquee-set li::after{content:"";width:9px;height:9px;margin:0 38px;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 0 3px rgba(212,163,115,.22);flex:none}
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* cards: smooth borders and lift */
+.card,.product-card,.crop-card{border:1px solid transparent;transition:transform .4s,box-shadow .4s,border-color .4s}
+.card:hover,.product-card:hover,.crop-card:hover{border-color:var(--gold);box-shadow:0 22px 46px rgba(27,67,50,.22)}
+.crop-card{box-shadow:0 10px 30px rgba(27,67,50,.14)}
+
+/* gentle image reveal on scroll */
+.js .about-img.reveal img,.js .glimpse-item.reveal img{transform:scale(1.14);transition:transform 1.8s cubic-bezier(.2,.7,.2,1)}
+.js .about-img.reveal.in img,.js .glimpse-item.reveal.in img{transform:none}
+
+/* open well ripples */
+.ripple{transform-box:fill-box;transform-origin:center;animation:ripple 4.5s ease-out infinite;opacity:0}
+.ripple.r2{animation-delay:2.25s}
+@keyframes ripple{0%{transform:scale(.3);opacity:.9}100%{transform:scale(3.4);opacity:0}}
+
+/* channels scene: flowing water */
+.s5::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(105deg,rgba(255,255,255,0) 0 34px,rgba(255,255,255,.14) 34px 40px);background-size:200% 100%;animation:flow 9s linear infinite}
+@keyframes flow{from{background-position:0 0}to{background-position:-160px 0}}
+
+/* footer and visit use the deeper forest */
+
+
+@media(prefers-reduced-motion:reduce){
+  .hero-bg,.hero-in h1,.hero-in .tagline,.hero-in .btns,.btn-gold::after,.ripple,.s5::before{animation:none!important}
+  .leaves{display:none}
+  .marquee-track{animation:none;width:auto;flex-wrap:wrap;justify-content:center}
+  .marquee-set[aria-hidden="true"]{display:none}
+  .marquee-set{flex-wrap:wrap;justify-content:center}
+  .js .about-img.reveal img,.js .glimpse-item.reveal img{transform:none}
+}
+@media(max-width:640px){
+  .eyebrow::before,.eyebrow::after{width:14px;margin:0 8px}
+  .marquee-set li::after{margin:0 24px}
+  .fleaf:nth-child(n+7){display:none}
 }

@@ -17,7 +17,7 @@ window.ROOPI_CONFIG = {
      file name here. You never need to touch the CSS file.
      heroImageMobile is optional: a tall (9:16) picture used on phones.
      Leave it "" to use the same picture on phones. */
-  heroImage: "assets/images/hero-bg.jpg",
+  heroImage: "assets/images/hero-bg.jpeg",
   heroImageMobile: "",
 
   /* ---- Public contact details ---- */
@@ -28,7 +28,7 @@ window.ROOPI_CONFIG = {
      filtering / reCAPTCHA. Leave "" to switch the forms off. */
   /* MASTER SWITCH. true = forms work. false = forms are switched off (visitors see "coming soon"),
      and the rest of the site stays exactly the same. Change only this word to turn them on or off. */
-  formsOn: false,
+  formsOn: true,
 
   formEndpoint: "https://formspree.io/f/mdezyeqr",
 
