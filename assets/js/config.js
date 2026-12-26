@@ -17,7 +17,7 @@ window.ROOPI_CONFIG = {
      file name here. You never need to touch the CSS file.
      heroImageMobile is optional: a tall (9:16) picture used on phones.
      Leave it "" to use the same picture on phones. */
-  heroImage: "assets/images/hero-bg.jpeg",
+  heroImage: "assets/images/hero-bg.jpg",
   heroImageMobile: "",
 
   /* ---- Public contact details ---- */
