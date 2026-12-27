@@ -117,7 +117,7 @@
   function onScroll() {
     var y = window.pageYOffset || 0;
     if (nav && PAGE === 'home') nav.classList.toggle('solid', y > 40);
-    if (heroBg && !reduce && y < window.innerHeight * 1.2) heroBg.style.transform = 'translate3d(0,' + (y * 0.25) + 'px,0)';
+    
     if (tl && tlFill) {
       var r = tl.getBoundingClientRect();
       var p = Math.min(Math.max((window.innerHeight * 0.6 - r.top) / r.height, 0), 1);
@@ -485,6 +485,33 @@
     }
     addLeaves(document.querySelector('.hero'), 10);
     addLeaves(document.querySelector('.scene'), 6);
+  })();
+
+
+  /* ---------- Hero layers drift, and the bullock cart travels with the scroll ---------- */
+  (function () {
+    var layers = [].slice.call(document.querySelectorAll('.hs-layer'));
+    var lane = $('#cartLane'), cart = $('#cart'), wheel = $('#cartWheel');
+    if (!layers.length && !lane) return;
+    var ticking = false;
+    function frame() {
+      ticking = false;
+      var y = window.pageYOffset || 0;
+      if (!reduce && y < window.innerHeight * 1.2) {
+        layers.forEach(function (l) { l.style.transform = 'translate3d(0,' + (-y * parseFloat(l.getAttribute('data-depth'))).toFixed(1) + 'px,0)'; });
+      }
+      if (lane && cart) {
+        var r = lane.getBoundingClientRect(), vh = window.innerHeight, w = lane.clientWidth, cw = cart.getBoundingClientRect().width || 240;
+        var p = reduce ? 0.5 : Math.min(Math.max((vh - r.top) / (vh + r.height), 0), 1);
+        var x = p * (w + cw) - cw;
+        cart.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
+        if (wheel && !reduce) wheel.setAttribute('transform', 'translate(240 96) rotate(' + (x * 1.1).toFixed(1) + ')');
+      }
+    }
+    function req() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+    window.addEventListener('scroll', req, { passive: true });
+    window.addEventListener('resize', req);
+    frame();
   })();
 
   /* ---------- Back to top button ---------- */

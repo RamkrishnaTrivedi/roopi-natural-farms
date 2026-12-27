@@ -478,7 +478,7 @@ header.nav.solid{background:rgba(250,243,224,.97)}
 .brand{font-weight:700}
 
 /* hero: slow zoom, entrance, golden glow */
-.hero-bg{animation:kenburns 32s ease-in-out infinite alternate;will-change:transform,scale}
+.hero-bg{animation:kenburns 40s ease-in-out infinite alternate;will-change:scale}
 @keyframes kenburns{from{scale:1}to{scale:1.09}}
 .hero .sunlight{mix-blend-mode:screen}
 .hero-in h1{animation:heroTitle 1.8s cubic-bezier(.2,.7,.2,1) both}
@@ -530,23 +530,13 @@ header.nav.solid{background:rgba(250,243,224,.97)}
 /* footer and visit use the deeper forest */
 
 
-/* growing sprouts divider */
-.sprout{position:relative;z-index:2;text-align:center;padding:0;line-height:0;height:64px;margin-bottom:-64px;pointer-events:none}
-.sprout svg{width:min(560px,86%);height:64px;display:inline-block;fill:none;stroke:var(--forest);stroke-width:2.2;stroke-linecap:round}
-.sprout .gr{stroke:var(--gold);stroke-width:2;stroke-dasharray:480;stroke-dashoffset:480;transition:stroke-dashoffset 1.6s ease}
-.sprout .st{stroke-dasharray:90;stroke-dashoffset:90;transition:stroke-dashoffset 1.5s ease calc(var(--d)+.3s)}
-.sprout .lf{fill:var(--leaf);stroke:none;transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .8s cubic-bezier(.3,1.6,.5,1) var(--d)}
-.sprout.in .gr,.sprout.in .st{stroke-dashoffset:0}
-.sprout.in .lf{transform:scale(1)}
-.sprout.in svg{animation:sway2 6s 3s ease-in-out infinite alternate;transform-origin:50% 100%}
-@keyframes sway2{from{transform:skewX(-1.2deg)}to{transform:skewX(1.2deg)}}
 /* slowly turning sun rays in the hero */
 .sunlight::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,226,150,.22) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%);animation:rays 90s linear infinite}
 @keyframes rays{to{transform:rotate(360deg)}}
 /* headings: gold underline draws itself */
 .js .divider{transform-origin:left center}
 @media(prefers-reduced-motion:reduce){
-  .sprout .gr,.sprout .st{stroke-dashoffset:0;transition:none}.sprout .lf{transform:none;transition:none}.sprout.in svg,.sunlight::before{animation:none!important}
+  .sunlight::before{animation:none!important}
 }
 @media(prefers-reduced-motion:reduce){
   .hero-bg,.hero-in h1,.hero-in .tagline,.hero-in .btns,.btn-gold::after,.ripple,.s5::before{animation:none!important}
@@ -561,3 +551,28 @@ header.nav.solid{background:rgba(250,243,224,.97)}
   .marquee-set li::after{margin:0 24px}
   .fleaf:nth-child(n+7){display:none}
 }
+
+/* HERO: drawn sunrise scene (sharp at any size, no photo needed) */
+.hero-bg.scene-bg{background:none}
+.hero-scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hs-layer{transition:transform .2s linear;will-change:transform}
+.hs-sun{transform-box:fill-box;transform-origin:center;animation:sunrise 7s cubic-bezier(.2,.7,.2,1) both,sunpulse 8s 7s ease-in-out infinite alternate}
+@keyframes sunrise{from{transform:translateY(150px);opacity:.2}to{transform:none;opacity:1}}
+@keyframes sunpulse{to{transform:scale(1.06)}}
+.hs-cloud{animation:cloud 90s linear infinite alternate}
+.hs-cloud.c2{animation-duration:120s}.hs-cloud.c3{animation-duration:150s}
+@keyframes cloud{from{transform:translateX(-80px)}to{transform:translateX(120px)}}
+.tuft{transform-box:fill-box;transform-origin:50% 100%;animation:tuftsway 4s ease-in-out infinite alternate}
+@keyframes tuftsway{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+.hs-flow{animation:hsflow 2.4s linear infinite}
+@keyframes hsflow{to{stroke-dashoffset:-58}}
+/* bullock cart that travels as you scroll */
+.cart-lane{position:relative;height:96px;overflow:hidden;background:linear-gradient(180deg,var(--cream) 0 74px,#f3ead0 74px)}
+.cart-lane::after{content:"";position:absolute;left:0;right:0;top:74px;height:3px;background:repeating-linear-gradient(90deg,#c9a76f 0 18px,transparent 18px 26px)}
+.cart{position:absolute;left:0;top:-12px;height:84px;width:auto;will-change:transform}
+.cart .wheel{transform-box:view-box}
+@media(prefers-reduced-motion:reduce){.hs-sun,.hs-cloud,.tuft,.hs-flow{animation:none!important}.hs-layer{transition:none}}
+
+.hero::after{background:linear-gradient(180deg,rgba(20,45,33,.34) 0%,rgba(20,45,33,.04) 36%,rgba(20,45,33,.10) 62%,rgba(20,45,33,.58) 100%)}
+.hero .sunlight{top:-44vmax}
+.hero h1{text-shadow:0 3px 22px rgba(20,45,33,.75),0 1px 3px rgba(0,0,0,.45)}
