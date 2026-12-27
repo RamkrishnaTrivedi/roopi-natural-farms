@@ -569,10 +569,24 @@ header.nav.solid{background:rgba(250,243,224,.97)}
 /* bullock cart that travels as you scroll */
 .cart-lane{position:relative;height:96px;overflow:hidden;background:linear-gradient(180deg,var(--cream) 0 74px,#f3ead0 74px)}
 .cart-lane::after{content:"";position:absolute;left:0;right:0;top:74px;height:3px;background:repeating-linear-gradient(90deg,#c9a76f 0 18px,transparent 18px 26px)}
-.cart{position:absolute;left:0;top:-12px;height:84px;width:auto;will-change:transform}
+.cart{position:absolute;left:0;top:1px;height:84px;width:auto;will-change:transform}
 .cart .wheel{transform-box:view-box}
 @media(prefers-reduced-motion:reduce){.hs-sun,.hs-cloud,.tuft,.hs-flow{animation:none!important}.hs-layer{transition:none}}
 
 .hero::after{background:linear-gradient(180deg,rgba(20,45,33,.34) 0%,rgba(20,45,33,.04) 36%,rgba(20,45,33,.10) 62%,rgba(20,45,33,.58) 100%)}
 .hero .sunlight{top:-44vmax}
 .hero h1{text-shadow:0 3px 22px rgba(20,45,33,.75),0 1px 3px rgba(0,0,0,.45)}
+
+/* evening scene extras */
+.hero .sunlight{display:none}
+.star{animation:twinkle 4.5s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+.ffly{animation:ffly 8s ease-in-out infinite alternate;filter:drop-shadow(0 0 6px #ffe27a)}
+@keyframes ffly{0%{transform:translate(0,0);opacity:0}25%{opacity:1}50%{transform:translate(30px,-26px);opacity:.3}75%{opacity:1}100%{transform:translate(-20px,-50px);opacity:0}}
+.hero::after{background:linear-gradient(180deg,rgba(10,16,34,.30) 0%,rgba(10,16,34,.02) 40%,rgba(10,16,34,.10) 62%,rgba(8,20,14,.55) 100%)}
+.leg,.fleg{transform-box:fill-box;transform-origin:50% 0}
+.leg.l1{animation:stepA .9s ease-in-out infinite alternate}.leg.l2{animation:stepB .9s ease-in-out infinite alternate}
+.fleg.a{animation:stepA .9s ease-in-out infinite alternate}.fleg.b{animation:stepB .9s ease-in-out infinite alternate}
+@keyframes stepA{from{transform:rotate(14deg)}to{transform:rotate(-14deg)}}
+@keyframes stepB{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@media(prefers-reduced-motion:reduce){.star,.ffly,.leg,.fleg{animation:none!important}}
